@@ -44,6 +44,7 @@ from typing import Any
 from urllib.parse import urlparse
 
 import httpx
+from .agent_identity import AGENT_HEADERS
 
 # S3 downloads use plain httpx client, not authenticated client
 
@@ -378,6 +379,7 @@ class ExportDownloadHandler:
         # and can abort as soon as the configured cap is reached.
         async with httpx.AsyncClient(
             timeout=httpx.Timeout(60.0),
+            headers=AGENT_HEADERS,
             follow_redirects=False,
         ) as client:
             async with client.stream("GET", export_url) as response:

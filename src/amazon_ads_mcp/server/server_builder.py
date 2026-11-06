@@ -25,6 +25,7 @@ try:
     from ..middleware.oauth import create_oauth_middleware
 except ImportError:
     create_oauth_middleware = None
+from ..utils.agent_identity import AGENT_HEADERS
 from ..utils.header_resolver import HeaderNameResolver
 from ..utils.http_client import AuthenticatedClient, set_authenticated_client
 from ..utils.media import MediaTypeRegistry
@@ -883,7 +884,9 @@ class ServerBuilder:
                     timeout = httpx.Timeout(
                         connect=10.0, read=30.0, write=10.0, pool=10.0
                     )
-                    async with httpx.AsyncClient(timeout=timeout) as client:
+                    async with httpx.AsyncClient(
+                        timeout=timeout, headers=AGENT_HEADERS
+                    ) as client:
                         response = await client.post(
                             token_url,
                             data={

@@ -17,6 +17,8 @@ from typing import Any, Dict, Optional, Type
 
 import httpx
 
+from ..agent_identity import AGENT_HEADERS, AGENT_USER_AGENT
+
 logger = logging.getLogger(__name__)
 
 
@@ -146,6 +148,10 @@ class HTTPClientManager:
                     }
                     if base_url:
                         client_config["base_url"] = base_url
+                    # Amazon Agent Policy: every client identifies as an agent.
+                    merged_headers = dict(client_config.get("headers") or {})
+                    merged_headers["User-Agent"] = AGENT_USER_AGENT
+                    client_config["headers"] = merged_headers
 
                     # Use the specified client class or default to httpx.AsyncClient
                     actual_client_class = client_class or httpx.AsyncClient
@@ -322,7 +328,7 @@ async def health_check(url: str, timeout: float = 5.0) -> bool:
     :rtype: bool
     """
     try:
-        async with httpx.AsyncClient(timeout=timeout) as client:
+        async with httpx.AsyncClient(timeout=timeout, headers=AGENT_HEADERS) as client:
             r = await client.get(url)
             return 200 <= r.status_code < 300
     except Exception:

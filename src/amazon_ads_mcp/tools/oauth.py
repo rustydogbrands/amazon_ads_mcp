@@ -10,6 +10,7 @@ from pydantic import BaseModel, Field
 
 from ..auth.oauth_state_store import get_oauth_state_store
 from ..config.settings import Settings
+from ..utils.agent_identity import AGENT_HEADERS
 from ..utils.region_config import RegionConfig
 
 logger = logging.getLogger(__name__)
@@ -347,7 +348,7 @@ class OAuthTools:
 
         # Use explicit timeout for OAuth token refresh
         timeout = httpx.Timeout(connect=10.0, read=30.0, write=10.0, pool=10.0)
-        async with httpx.AsyncClient(timeout=timeout) as client:
+        async with httpx.AsyncClient(timeout=timeout, headers=AGENT_HEADERS) as client:
             response = await client.post(token_url, data=token_data)
 
         if response.status_code == 200:
@@ -484,7 +485,7 @@ class OAuthTools:
 
         # Use explicit timeout for OAuth callback token exchange
         timeout = httpx.Timeout(connect=10.0, read=30.0, write=10.0, pool=10.0)
-        async with httpx.AsyncClient(timeout=timeout) as client:
+        async with httpx.AsyncClient(timeout=timeout, headers=AGENT_HEADERS) as client:
             response = await client.post(token_url, data=token_data)
 
         if response.status_code == 200:

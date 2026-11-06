@@ -32,6 +32,7 @@ from ..config.settings import Settings
 from ..utils.export_content_type_resolver import (
     resolve_download_accept_headers,
 )
+from ..utils.agent_identity import AGENT_USER_AGENT
 from ..utils.header_resolver import HeaderNameResolver
 from ..utils.media import MediaTypeRegistry
 from ..utils.region_config import RegionConfig
@@ -181,6 +182,7 @@ class AuthenticatedClient(httpx.AsyncClient):
         **kwargs,
     ):
         super().__init__(*args, **kwargs)
+        self.headers["User-Agent"] = AGENT_USER_AGENT
         self.auth_manager = auth_manager
         self.media_registry: Optional[MediaTypeRegistry] = media_registry
         self.header_resolver: HeaderNameResolver = (
@@ -217,6 +219,8 @@ class AuthenticatedClient(httpx.AsyncClient):
         logger.debug(f"    Headers before injection: {list(request.headers.keys())}")
 
         await self._inject_headers(request)
+        # Amazon Agent Policy: identify every request as an agent.
+        request.headers["User-Agent"] = AGENT_USER_AGENT
 
         logger.debug(f"Headers injected for {request.method} {request.url}")
         logger.debug(f"    Headers after injection: {list(request.headers.keys())}")

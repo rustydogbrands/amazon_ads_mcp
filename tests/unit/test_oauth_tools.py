@@ -192,7 +192,7 @@ async def test_refresh_access_token_success(monkeypatch):
         },
     )
 
-    monkeypatch.setattr(oauth_module.httpx, "AsyncClient", lambda timeout=None: FakeAsyncClient(response))
+    monkeypatch.setattr(oauth_module.httpx, "AsyncClient", lambda timeout=None, headers=None: FakeAsyncClient(response))
     monkeypatch.setattr(oauth_module.RegionConfig, "get_oauth_endpoint", lambda region: "https://token")
 
     secure_store = MagicMock()
@@ -234,7 +234,7 @@ async def test_handle_oauth_callback_success(monkeypatch):
             "scope": "scope",
         },
     )
-    monkeypatch.setattr(oauth_module.httpx, "AsyncClient", lambda timeout=None: FakeAsyncClient(response))
+    monkeypatch.setattr(oauth_module.httpx, "AsyncClient", lambda timeout=None, headers=None: FakeAsyncClient(response))
     monkeypatch.setattr(oauth_module.RegionConfig, "get_oauth_endpoint", lambda region: "https://token")
 
     secure_store = MagicMock()
