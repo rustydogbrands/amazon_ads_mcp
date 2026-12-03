@@ -560,8 +560,11 @@ class AuthenticatedClient(httpx.AsyncClient):
             content_type, accepts = self.media_registry.resolve(method, url)
             if content_type and method.lower() != "get":
                 request.headers["Content-Type"] = content_type
-            # Respect pre-existing Accept header from upstream transforms/tools
-            if accepts and "Accept" not in request.headers:
+            # Respect a pre-existing Accept header from transforms/tools.
+            # httpx adds "Accept: */*" to every request, so that default
+            # counts as "not chosen" (generated OpenAPI tools copy it in).
+            accept_now = (request.headers.get("Accept") or "").strip()
+            if accepts and accept_now in ("", "*/*"):
                 preferred = next(
                     (a for a in accepts if a.startswith("application/vnd.")),
                     accepts[0],
